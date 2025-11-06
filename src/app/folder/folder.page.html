@@ -1,0 +1,95 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Pokédex</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Pokédex</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Buscador y Selector -->
+  <div class="search-container">
+    <ion-searchbar 
+      placeholder="Buscar Pokémon por nombre o número"
+      [value]="searchTerm"
+      (ionInput)="onSearchChange($event)"
+      debounce="300">
+    </ion-searchbar>
+    
+    <ion-select 
+      placeholder="Filtrar por tipo"
+      [value]="selectedType"
+      (ionChange)="onTypeChange($event)"
+      interface="popover">
+      <ion-select-option *ngFor="let type of pokemonTypes" [value]="type">
+        {{ type === 'all' ? 'Todos los tipos' : (type | titlecase) }}
+      </ion-select-option>
+    </ion-select>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando Pokémon...</p>
+  </div>
+
+  <!-- Tabla de Pokémon -->
+  <div *ngIf="!loading" class="pokemon-container">
+    <div class="results-info">
+      <p>Mostrando {{ filteredPokemon.length }} de {{ allPokemon.length }} Pokémon</p>
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-md="6" size-lg="4" *ngFor="let pokemon of filteredPokemon">
+          <ion-card class="pokemon-card">
+            <ion-card-header>
+              <div class="pokemon-header">
+                <ion-avatar>
+                  <img [src]="pokemon.sprite" [alt]="pokemon.name" />
+                </ion-avatar>
+                <div class="pokemon-info">
+                  <ion-card-title>{{ pokemon.name | titlecase }}</ion-card-title>
+                  <p class="pokemon-id">#{{ pokemon.id.toString().padStart(3, '0') }}</p>
+                </div>
+              </div>
+            </ion-card-header>
+            
+            <ion-card-content>
+              <div class="pokemon-details">
+                <div class="detail-row">
+                  <span class="label">Altura:</span>
+                  <span class="value">{{ pokemon.height / 10 }} m</span>
+                </div>
+                <div class="detail-row">
+                  <span class="label">Peso:</span>
+                  <span class="value">{{ pokemon.weight / 10 }} kg</span>
+                </div>
+                <div class="types-container">
+                  <ion-badge 
+                    *ngFor="let type of pokemon.types" 
+                    [style.background-color]="getTypeColor(type)"
+                    class="type-badge">
+                    {{ type | titlecase }}
+                  </ion-badge>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Mensaje cuando no hay resultados -->
+    <div *ngIf="filteredPokemon.length === 0" class="no-results">
+      <p>No se encontraron Pokémon con los filtros aplicados.</p>
+    </div>
+  </div>
+</ion-content>
